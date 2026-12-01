@@ -47,7 +47,7 @@
   virtualisation.oci-containers.containers."crowdsec" = {
     image = "docker.io/crowdsecurity/crowdsec:latest";
     environment = {
-      "COLLECTIONS" = "ZoeyVid/npmplus crowdsecurity/http-cve";
+      "COLLECTIONS" = "ZoeyVid/npmplus crowdsecurity/http-cve crowdsecurity/http-dos crowdsecurity/appsec-crs";
       "TZ" = "Europe/Paris";
       "USE_WAL" = "true";
     };
@@ -112,6 +112,8 @@
       "IPV6_DNS" = "2606:4700:4700::1111 2606:4700:4700::1001";
       "LOGROTATE" = "true";
       "NGINX_LOAD_GEOIP2_MODULE" = "true";
+      "DISABLE_GRAVATAR" = "true";
+      "GOA" = "true";
       "TZ"       = "Europe/Paris";
     };
     environmentFiles = [ config.sops.templates."npmplus.env".path ];
