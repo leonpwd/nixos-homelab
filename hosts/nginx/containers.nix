@@ -47,7 +47,7 @@
   virtualisation.oci-containers.containers."crowdsec" = {
     image = "docker.io/crowdsecurity/crowdsec:latest";
     environment = {
-      "COLLECTIONS" = "ZoeyVid/npmplus crowdsecurity/http-cve crowdsecurity/http-dos crowdsecurity/appsec-crs";
+      "COLLECTIONS" = "ZoeyVid/npmplus crowdsecurity/http-cve crowdsecurity/http-dos";
       "TZ" = "Europe/Paris";
       "USE_WAL" = "true";
     };
