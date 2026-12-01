@@ -60,6 +60,7 @@
       if _live_is_dark; then
         sed -u \
           -e 's/api_key=[^&" ]*/api_key=[REDACTED]/g' \
+          -e 's/ApiKey=[^&" ]*/ApiKey=[REDACTED]/g' \
           -e 's/access_token=[^&" ]*/access_token=[REDACTED]/g' \
           -e 's/token=[^&" ]*/token=[REDACTED]/g' \
           -e 's/deviceId=[^&" ]*/deviceId=[REDACTED]/g' \
@@ -82,6 +83,7 @@
       else
         sed -u \
           -e 's/api_key=[^&" ]*/api_key=[REDACTED]/g' \
+          -e 's/ApiKey=[^&" ]*/ApiKey=[REDACTED]/g' \
           -e 's/access_token=[^&" ]*/access_token=[REDACTED]/g' \
           -e 's/token=[^&" ]*/token=[REDACTED]/g' \
           -e 's/deviceId=[^&" ]*/deviceId=[REDACTED]/g' \
@@ -126,9 +128,23 @@
       '
     }
 
-    alias live='sudo tail -f "$NPM_LOG" | add_flags | color_live'
+    live_clean() {
+      grep --line-buffered '\[Client ' | sed -u -E \
+        -e 's/\?[^" ]*/?../' \
+        -e 's/"Mozilla[^"]*Macintosh[^"]*Chrome\/([0-9]+)[^"]*"$/"Chrome\1 macOS"/' \
+        -e 's/"Mozilla[^"]*Macintosh[^"]*Version\/([0-9]+)[^"]*"$/"Safari\1 macOS"/' \
+        -e 's/"Mozilla[^"]*Windows[^"]*Edg\/([0-9]+)[^"]*"$/"Edge\1 Win"/' \
+        -e 's/"Mozilla[^"]*Windows[^"]*Chrome\/([0-9]+)[^"]*"$/"Chrome\1 Win"/' \
+        -e 's/"Mozilla[^"]*Windows[^"]*Firefox\/([0-9]+)[^"]*"$/"Firefox\1 Win"/' \
+        -e 's/"Mozilla[^"]*Android[^"]*Chrome\/([0-9]+)[^"]*"$/"Chrome\1 Android"/' \
+        -e 's/"Mozilla[^"]*iPhone[^"]*"$/"Safari iOS"/'
+    }
 
-    alias live-ext='sudo tail -f "$NPM_LOG" | grep --line-buffered -v -E "(100\.[0-9]+\.[0-9]+\.[0-9]+|127\.0\.0\.1|::1)" | add_flags | color_live'
+    alias live='sudo tail -f "$NPM_LOG" | live_clean | add_flags | color_live'
+
+    alias live-ext='sudo tail -f "$NPM_LOG" | grep --line-buffered -v -E "(100\.[0-9]+\.[0-9]+\.[0-9]+|127\.0\.0\.1|::1)" | live_clean | add_flags | color_live'
+
+    alias live-raw='sudo tail -f "$NPM_LOG" | add_flags | color_live'
 
     alias bans='sudo podman logs npmplus -f 2>&1 | grep --line-buffered -v -E "(APPSEC is enabled|Initialisation done|crowdsec\.lua:243|crowdsec\.conf.*init|Failed to create the timer|nginx -tq|nginx -s reload|certbot|Renew|logrotate|acquired lock|Reading state|Allocating hash|Creating new state|rotating pattern|log needs|log does not)"'
   '';
