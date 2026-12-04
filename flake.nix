@@ -2,7 +2,7 @@
   description = "Multi-host NixOS Infrastructure (Proxy & Media)";
 
   inputs = {
-    nixpkgs.url  = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url  = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-sops.url = "github:NixOS/nixpkgs/cd4ea8d57de16f4810bc5f14207bac45fbf19f67";
     sops-nix.url = "github:Mic92/sops-nix/b18e01ce148eb3efff5de2f2d3181ca53b2b2a54";

@@ -197,10 +197,10 @@
   
   # ── Logging (Journald) & Systemd Timeouts ─────────────────────────────────────
 
-  services.journald.extraConfig = ''
-    SystemMaxUse=200M
-    SystemMaxFileSize=50M
-  '';
+  services.journald.settings.Journal = {
+    SystemMaxUse = "200M";
+    SystemMaxFileSize = "50M";
+  };
 
   systemd.settings.Manager = {
     DefaultTimeoutStopSec = "20s";
