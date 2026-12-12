@@ -10,6 +10,7 @@
 
     secrets."media/wireguard_private_key" = {};
     secrets."media/gsp_api_key"          = {};
+    secrets."media/wireguard_private_key_hydra" = {};
     secrets."music/listenbrainz_user"    = {};
     secrets."music/listenbrainz_user_token" = {};
     secrets."music/navidrome_username"   = {};
@@ -24,6 +25,11 @@
 
     templates."wireguard_private_key" = {
       content = config.sops.placeholder."media/wireguard_private_key";
+      mode    = "0400";
+    };
+
+    templates."wireguard_private_key_hydra" = {
+      content = config.sops.placeholder."media/wireguard_private_key_hydra";
       mode    = "0400";
     };
 

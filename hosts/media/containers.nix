@@ -7,6 +7,7 @@
   systemd.tmpfiles.rules = [
     "d /config/cross-seed                0750 1000 1000 -"
     "d /config/gluetun                   0750 1000 1000 -"
+    "d /config/gluetun-hydra             0750 1000 1000 -"
     "d /config/hydra-qbit                0750 1000 1000 -"
     "d /config/jellyfin                  0750 1000 1000 -"
     "d /config/prowlarr                  0750 1000 1000 -"
@@ -78,8 +79,7 @@
     environment = {
       "DNS_UPSTREAM_RESOLVERS" = "cloudflare,cloudflare security,google";
       "FIREWALL" = "on";
-      "FIREWALL_INPUT_PORTS" = "5030,8080,8191,6881,2468,8199,16171,16172";
-      "FIREWALL_VPN_INPUT_PORTS" = "16171,16172";
+      "FIREWALL_INPUT_PORTS" = "5030,8080,8191,6881,2468";
       "HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH" = "/home/arr/config.toml";
       "HTTP_CONTROL_SERVER_LOG" = "off";
       "PORT_FORWARD_ONLY" = "on";
@@ -88,7 +88,6 @@
       "UPDATER_PERIOD" = "24h";
       "VPN_PORT_FORWARDING" = "on";
       "VPN_PORT_FORWARDING_PROVIDER" = "protonvpn";
-      "VPN_PORT_FORWARDING_UP_COMMAND" = "/bin/sh -c 'wget -qO- --header=\"Content-Type: application/json\" --post-data=\"{\\\"port\\\":{{PORT}}}\" http://127.0.0.1:8199/api/hoard/listen-port || true'";
       "VPN_SERVICE_PROVIDER" = "protonvpn";
       "VPN_TYPE" = "wireguard";
       "WIREGUARD_MTU" = "1320";
@@ -102,12 +101,7 @@
     ];
     ports = [
       "8080:8080/tcp"
-      "8199:8199/tcp"
       "9696:9696/tcp"
-      "16171:16171/tcp"
-      "16171:16171/udp"
-      "16172:16172/tcp"
-      "16172:16172/udp"
       "5030:5030/tcp"
     ];
     log-driver = "journald";
@@ -122,6 +116,55 @@
     ];
   };
   systemd.services."podman-gluetun" = {
+    serviceConfig = {
+      Restart = lib.mkOverride 90 "always";
+    };
+    after = [ "podman-network-netARR.service" ];
+    requires = [ "podman-network-netARR.service" ];
+    partOf = [ "podman-compose-media-root.target" ];
+    wantedBy = [ "podman-compose-media-root.target" ];
+  };
+
+  virtualisation.oci-containers.containers."gluetun-hydra" = {
+    image = "ghcr.io/qdm12/gluetun:latest";
+    environment = {
+      "DNS_UPSTREAM_RESOLVERS" = "cloudflare,cloudflare security,google";
+      "FIREWALL" = "on";
+      "FIREWALL_INPUT_PORTS" = "8199";
+      "HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH" = "/home/arr/config.toml";
+      "HTTP_CONTROL_SERVER_LOG" = "off";
+      "PORT_FORWARD_ONLY" = "on";
+      "SERVER_COUNTRIES" = "SWITZERLAND,ICELAND,SWEDEN";
+      "TZ" = "Europe/Paris";
+      "UPDATER_PERIOD" = "24h";
+      "VPN_PORT_FORWARDING" = "on";
+      "VPN_PORT_FORWARDING_PROVIDER" = "protonvpn";
+      "VPN_SERVICE_PROVIDER" = "protonvpn";
+      "VPN_TYPE" = "wireguard";
+      "WIREGUARD_MTU" = "1320";
+      "WIREGUARD_IMPLEMENTATION" = "kernelspace";
+      "WIREGUARD_PRIVATE_KEY_SECRETFILE" = "/run/secrets/wireguard_private_key";
+    };
+    volumes = [
+      "/config/gluetun-hydra:/gluetun:rw"
+      "${config.sops.templates."gluetun_config.toml".path}:/home/arr/config.toml:ro"
+      "${config.sops.templates."wireguard_private_key_hydra".path}:/run/secrets/wireguard_private_key:ro"
+    ];
+    ports = [
+      "8199:8199/tcp"
+    ];
+    log-driver = "journald";
+    extraOptions = [
+      "--label=io.containers.autoupdate=registry"
+      "--cap-add=NET_ADMIN"
+      "--cap-add=NET_RAW"
+      "--device=/dev/net/tun:/dev/net/tun:rwm"
+      "--network-alias=gluetun-hydra"
+      "--network=netARR"
+      "--security-opt=no-new-privileges:true"
+    ];
+  };
+  systemd.services."podman-gluetun-hydra" = {
     serviceConfig = {
       Restart = lib.mkOverride 90 "always";
     };
@@ -480,11 +523,11 @@
       "/config/hydra-qbit:/config:rw"
       "/media/HDD1:/HDD1:rw"
     ];
-    dependsOn = [ "gluetun" ];
+    dependsOn = [ "gluetun-hydra" ];
     log-driver = "journald";
     extraOptions = [
       "--label=io.containers.autoupdate=registry"
-      "--network=container:gluetun"
+      "--network=container:gluetun-hydra"
       "--stop-timeout=150"
       "--security-opt=no-new-privileges:true"
     ];
@@ -506,7 +549,7 @@
     requires = [ "podman-network-netARR.service" ];
     partOf = [ "podman-compose-media-root.target" ];
     wantedBy = [ "podman-compose-media-root.target" ];
-    bindsTo = [ "podman-gluetun.service" ];
+    bindsTo = [ "podman-gluetun-hydra.service" ];
   };
 
 
