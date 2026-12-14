@@ -75,6 +75,7 @@
     preStart = ''
       install -D -m 0644 ${../../crowdsec/npmplus.yaml} /config/crowdsec/conf/acquis.d/npmplus.yaml
       install -D -m 0644 ${../../crowdsec/tailscale-whitelist.yaml} /config/crowdsec/conf/parsers/s02-enrich/tailscale-whitelist.yaml
+      install -D -m 0644 ${../../crowdsec/moonfin-whitelist.yaml} /config/crowdsec/conf/parsers/s02-enrich/moonfin-whitelist.yaml
       install -D -m 0644 ${../../crowdsec/tailscale-postoverflow-whitelist.yaml} /config/crowdsec/conf/postoverflows/s01-whitelist/tailscale-whitelist.yaml
       : > /config/crowdsec/conf/acquis.yaml
       for db in GeoLite2-City GeoLite2-ASN; do

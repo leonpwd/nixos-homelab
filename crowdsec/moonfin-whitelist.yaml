@@ -1,0 +1,6 @@
+name: local/moonfin-whitelist
+description: "Whitelist the Moonfin client (Jellyfin integration)"
+whitelist:
+  reason: "Moonfin generates bursts of 403/404 on the Jellyfin API"
+  expression:
+    - "evt.Parsed.http_user_agent startsWith 'Mozilla/5.0 (compatible; Moonfin/'"
