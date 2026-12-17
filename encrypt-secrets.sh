@@ -36,6 +36,7 @@ media:
     wireguard_private_key: "${WIREGUARD_PRIVATE_KEY:-}"
     wireguard_private_key_hydra: "${WIREGUARD_PRIVATE_KEY_HYDRA:-}"
     ghcr_token: "${GHCR_TOKEN:-}"
+    vapid_private_key: "${VAPID_PRIVATE_KEY:-}"
     gsp_api_key: "${GSP_API_KEY:-}"
 music:
     listenbrainz_user: "${LISTENBRAINZ_USER:-}"

@@ -6,6 +6,7 @@
 
   systemd.tmpfiles.rules = [
     "d /config/cross-seed                0750 1000 1000 -"
+    "d /config/pavupabu                  0750 1000 1000 -"
     "d /config/gluetun                   0750 1000 1000 -"
     "d /config/gluetun-hydra             0750 1000 1000 -"
     "d /config/hydra-qbit                0750 1000 1000 -"
@@ -523,7 +524,17 @@
     };
     environment = {
       "PORT" = "3000";
+      "PUBLIC_ORIGIN" = "https://pavupabu.legotv.org";
+      "TRUST_PROXY" = "1";
+      "DATA_DIR" = "/data";
+      # Notifications : la clé publique n'a rien de secret, la privée vient de sops.
+      "VAPID_PUBLIC_KEY" = "BO7P6mU1V6XIXt6a6HKCHcmuXUGpjSNVqrNUwPFFNjPfp33kecxX0q8UDZOfVf6d_AjwJSgUAcEAv6mj1ZjXUQc";
+      "VAPID_SUBJECT" = "https://pavupabu.legotv.org";
     };
+    environmentFiles = [ config.sops.templates."pavupabu.env".path ];
+    volumes = [
+      "/config/pavupabu:/data:rw"
+    ];
     ports = [
       "3000:3000/tcp"
     ];

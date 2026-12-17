@@ -12,6 +12,7 @@
     secrets."media/gsp_api_key"          = {};
     secrets."media/wireguard_private_key_hydra" = {};
     secrets."media/ghcr_token"           = {};
+    secrets."media/vapid_private_key"    = {};
     secrets."music/listenbrainz_user"    = {};
     secrets."music/listenbrainz_user_token" = {};
     secrets."music/navidrome_username"   = {};
@@ -72,6 +73,13 @@
         EXTENSIONS=flac
         MIN_BIT_DEPTH=16
         LOG_LEVEL=INFO
+      '';
+      mode = "0400";
+    };
+
+    templates."pavupabu.env" = {
+      content = ''
+        VAPID_PRIVATE_KEY=${config.sops.placeholder."media/vapid_private_key"}
       '';
       mode = "0400";
     };
