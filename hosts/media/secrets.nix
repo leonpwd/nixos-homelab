@@ -11,6 +11,7 @@
     secrets."media/wireguard_private_key" = {};
     secrets."media/gsp_api_key"          = {};
     secrets."media/wireguard_private_key_hydra" = {};
+    secrets."media/ghcr_token"           = {};
     secrets."music/listenbrainz_user"    = {};
     secrets."music/listenbrainz_user_token" = {};
     secrets."music/navidrome_username"   = {};

@@ -512,6 +512,39 @@
     wantedBy = [ "podman-compose-media-root.target" ];
   };
 
+  # Pas Vu, Pas Bu : parties en mémoire, une seule instance, pas de mise à jour auto
+  # (un redémarrage coupe les parties en cours). Exposé via NPMplus (WebSockets requis).
+  virtualisation.oci-containers.containers."pavupabu" = {
+    image = "ghcr.io/astrolivier/pas-vu-pas-bu:latest";
+    login = {
+      registry = "ghcr.io";
+      username = "leonpwd";
+      passwordFile = config.sops.secrets."media/ghcr_token".path;
+    };
+    environment = {
+      "PORT" = "3000";
+    };
+    ports = [
+      "3000:3000/tcp"
+    ];
+    log-driver = "journald";
+    extraOptions = [
+      "--cap-drop=ALL"
+      "--network-alias=pavupabu"
+      "--network=netARR"
+      "--security-opt=no-new-privileges:true"
+    ];
+  };
+  systemd.services."podman-pavupabu" = {
+    serviceConfig = {
+      Restart = lib.mkOverride 90 "always";
+    };
+    after = [ "podman-network-netARR.service" ];
+    requires = [ "podman-network-netARR.service" ];
+    partOf = [ "podman-compose-media-root.target" ];
+    wantedBy = [ "podman-compose-media-root.target" ];
+  };
+
   virtualisation.oci-containers.containers."hydra" = {
     image = "ghcr.io/kheopsian/hydranos:latest";
     environment = {

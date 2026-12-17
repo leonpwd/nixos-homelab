@@ -35,6 +35,7 @@ cat > "$OUT_FILE" << EOF
 media:
     wireguard_private_key: "${WIREGUARD_PRIVATE_KEY:-}"
     wireguard_private_key_hydra: "${WIREGUARD_PRIVATE_KEY_HYDRA:-}"
+    ghcr_token: "${GHCR_TOKEN:-}"
     gsp_api_key: "${GSP_API_KEY:-}"
 music:
     listenbrainz_user: "${LISTENBRAINZ_USER:-}"
